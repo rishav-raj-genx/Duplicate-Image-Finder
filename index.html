@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duplicate Image Finder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+
+    <main class="app-shell">
+      <section class="hero-card">
+        <div class="hero-copy">
+          <p class="eyebrow">Perceptual hashing • visual similarity</p>
+          <h1>Duplicate Image Finder</h1>
+          <p>
+            Upload a batch of images and instantly surface exact duplicates,
+            resized copies, and visually similar variants.
+          </p>
+        </div>
+
+        <div class="controls">
+          <label class="upload-pill" for="fileInput">
+            <input id="fileInput" type="file" accept="image/*" multiple hidden />
+            <span>+ Upload Images</span>
+          </label>
+
+          <button id="analyzeBtn" class="soft-btn">Analyze</button>
+          <button id="resetBtn" class="ghost-btn">Clear</button>
+        </div>
+      </section>
+
+      <section class="toolbar-card">
+        <div class="slider-box">
+          <label for="thresholdRange">Similarity threshold</label>
+          <input id="thresholdRange" type="range" min="60" max="100" value="85" />
+          <span id="thresholdValue">85%</span>
+        </div>
+
+        <div class="hint">
+          <p>Lower threshold = more near-duplicates</p>
+          <p>Uses average hash + difference hash</p>
+        </div>
+      </section>
+
+      <section id="dropzone" class="dropzone">
+        <div class="dropzone-inner">
+          <p class="dropzone-title">Drop images here</p>
+          <p class="dropzone-subtitle">
+            PNG, JPG, WEBP, HEIC/HEIF are supported in modern browsers.
+          </p>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span id="statCount">0</span>
+          <small>Images loaded</small>
+        </article>
+        <article class="stat-card">
+          <span id="statGroups">0</span>
+          <small>Duplicate groups</small>
+        </article>
+        <article class="stat-card">
+          <span id="statAverage">0%</span>
+          <small>Average similarity</small>
+        </article>
+      </section>
+
+      <section id="imageGrid" class="image-grid"></section>
+      <section id="results" class="results"></section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
