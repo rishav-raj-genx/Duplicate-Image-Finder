@@ -1,4 +1,5 @@
 const fileInput = document.getElementById("fileInput");
+const sampleBtn = document.getElementById("sampleBtn");
 const analyzeBtn = document.getElementById("analyzeBtn");
 const resetBtn = document.getElementById("resetBtn");
 const thresholdRange = document.getElementById("thresholdRange");
@@ -20,6 +21,8 @@ function init() {
     fileInput.value = "";
   });
 
+  sampleBtn.addEventListener("click", loadSampleBatch);
+
   analyzeBtn.addEventListener("click", analyzeImages);
 
   resetBtn.addEventListener("click", resetAll);
@@ -27,6 +30,9 @@ function init() {
   thresholdRange.addEventListener("input", () => {
     state.threshold = Number(thresholdRange.value);
     thresholdValue.textContent = `${state.threshold}%`;
+    if (state.images.length >= 2) {
+      analyzeImages();
+    }
   });
 
   thresholdValue.textContent = `${state.threshold}%`;
@@ -86,6 +92,62 @@ async function addFiles(fileList) {
   state.images = [...state.images, ...newEntries];
   renderUploads();
   updateStats();
+}
+
+function renderSampleBlob(filename, drawFn) {
+  return new Promise((resolve) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 240;
+    canvas.height = 180;
+    const ctx = canvas.getContext("2d");
+    drawFn(ctx, 240, 180);
+    canvas.toBlob((blob) => {
+      resolve(new File([blob], filename, { type: "image/png" }));
+    }, "image/png");
+  });
+}
+
+async function loadSampleBatch() {
+  resetAll();
+  const drawLandscape = (ctx, w, h, brightnessOffset = 0, shift = 0) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+    sky.addColorStop(0, `rgb(${40 + brightnessOffset}, ${115 + brightnessOffset}, ${220})`);
+    sky.addColorStop(1, `rgb(${150 + brightnessOffset}, ${210 + brightnessOffset}, 250)`);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.arc(55 + shift, 45, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.lineTo(80 + shift, 75);
+    ctx.lineTo(155, 130);
+    ctx.lineTo(w, 65);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  const sampleFiles = await Promise.all([
+    renderSampleBlob("sunset-hill-original.png", (ctx, w, h) => drawLandscape(ctx, w, h, 0, 0)),
+    renderSampleBlob("sunset-hill-resized.png", (ctx, w, h) => drawLandscape(ctx, w, h, 8, 2)),
+    renderSampleBlob("sunset-hill-cropped.png", (ctx, w, h) => drawLandscape(ctx, w, h, -12, 6)),
+    renderSampleBlob("geometric-grid.png", (ctx, w, h) => {
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#ec4899";
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(i * 40 + 8, (i % 2) * 80 + 18, 28, 64);
+      }
+    }),
+  ]);
+
+  await addFiles(sampleFiles);
+  analyzeImages();
 }
 
 function loadImage(file) {
